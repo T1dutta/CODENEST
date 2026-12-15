@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>CodeNest — Browser Code Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="8 7 3 12 8 17"></polyline>
+              <polyline points="16 7 21 12 16 17"></polyline>
+              <line x1="13" y1="5" x2="11" y2="19"></line>
+            </svg>
+          </span>
+          <span>CodeNest</span>
+        </div>
+
+        <span class="header-divider" aria-hidden="true"></span>
+
+        <div class="menu-anchor">
+          <button
+            type="button"
+            id="project-menu-btn"
+            class="btn project-trigger"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="project-menu"
+            title="Switch project or load a template">
+            <span id="current-project-name" class="project-trigger-name">Untitled sketch</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div id="project-menu" class="menu-popover" role="region" aria-label="Projects and templates" hidden>
+            <div class="menu-section-label">Saved projects</div>
+            <div id="project-list" class="menu-list"></div>
+            <div class="menu-divider"></div>
+            <button type="button" id="new-project-btn" class="menu-item">
+              <span>New blank project</span>
+            </button>
+            <button type="button" id="rename-project-btn" class="menu-item">
+              <span>Rename current project</span>
+            </button>
+            <div class="menu-divider"></div>
+            <div class="menu-section-label">Starter templates</div>
+            <div id="template-list" class="menu-list"></div>
+          </div>
+        </div>
+
+        <span class="header-divider" aria-hidden="true"></span>
+        <span id="save-status" class="save-status" aria-live="polite">Saved just now</span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="run-btn" class="btn btn-primary" title="Run code (Ctrl+Enter)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <span>Run</span>
+        </button>
+
+        <label class="toggle-control" title="Automatically run preview shortly after you stop typing">
+          <input type="checkbox" id="autorun-toggle">
+          <span class="toggle-track" aria-hidden="true"></span>
+          <span>Auto-run</span>
+        </label>
+
+        <button type="button" id="share-btn" class="btn" title="Create a shareable link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span class="btn-label-hide-sm">Share</span>
+        </button>
+
+        <button type="button" id="download-btn" class="btn" title="Download as a single HTML file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="btn-label-hide-sm">Download</span>
+        </button>
+
+        <button type="button" id="theme-btn" class="btn btn-icon" aria-label="Switch to dark theme" title="Toggle light/dark theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="shortcuts-btn" class="btn btn-icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace">
+      <section class="pane editor-pane" aria-label="Code editor">
+        <div class="pane-header">
+          <div class="tablist" role="tablist" aria-label="Language editors">
+            <button type="button" class="tab-btn" role="tab" id="tab-html" aria-selected="true" aria-controls="editor-panel" data-tab="html">
+              <span class="tab-dot" aria-hidden="true"></span>
+              <span>HTML</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-css" aria-selected="false" aria-controls="editor-panel" tabindex="-1" data-tab="css">
+              <span class="tab-dot" aria-hidden="true"></span>
+              <span>CSS</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-js" aria-selected="false" aria-controls="editor-panel" tabindex="-1" data-tab="js">
+              <span class="tab-dot" aria-hidden="true"></span>
+              <span>JS</span>
+            </button>
+          </div>
+
+          <div class="editor-meta">
+            <span class="kbd-hint" title="Press Escape then Tab to leave the editor">Esc, Tab to exit</span>
+            <span id="cursor-pos" aria-live="off">Ln 1, Col 1</span>
+          </div>
+        </div>
+
+        <div id="editor-panel" class="pane-body" role="tabpanel" aria-labelledby="tab-html">
+          <div class="editor-surface">
+            <div id="line-numbers" class="line-numbers" aria-hidden="true"></div>
+            <label for="code-input" class="sr-only" id="code-input-label">HTML code editor</label>
+            <textarea
+              id="code-input"
+              class="code-input"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              wrap="off"
+              aria-labelledby="code-input-label"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <div
+        id="split-vertical"
+        class="splitter splitter-vertical"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize editor and preview panes"
+        aria-valuemin="25"
+        aria-valuemax="75"
+        aria-valuenow="50"
+        tabindex="0"></div>
+
+      <div id="output-column" class="output-column" data-console-collapsed="false">
+        <section class="pane preview-pane" aria-label="Live preview">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <span class="pane-title">Preview</span>
+              <span id="preview-status" class="preview-state-note">Ready</span>
+            </div>
+            <button type="button" id="rerun-btn" class="btn btn-ghost btn-sm" title="Reload and run preview">
+              Reload
+            </button>
+          </div>
+
+          <div class="pane-body">
+            <div class="preview-frame-wrap">
+              <iframe
+                id="preview"
+                class="preview-frame"
+                src="preview.html"
+                sandbox="allow-scripts"
+                title="Live preview"></iframe>
+
+              <div id="preview-gate" class="preview-gate" hidden>
+                <h2 id="preview-gate-title" class="preview-gate-title">Code ready to review</h2>
+                <p id="preview-gate-desc" class="preview-gate-desc">
+                  For safety, shared and restored code waits for your click before running.
+                </p>
+                <button type="button" id="preview-gate-run" class="btn btn-primary">Run preview</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div
+          id="split-horizontal"
+          class="splitter splitter-horizontal"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize preview and console panes"
+          aria-valuemin="30"
+          aria-valuemax="85"
+          aria-valuenow="68"
+          tabindex="0"></div>
+
+        <section class="pane console-pane" aria-label="Console output">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <span class="pane-title">Console</span>
+              <span id="console-count" class="console-badge" data-has-errors="false">0</span>
+            </div>
+
+            <div class="console-actions">
+              <button type="button" id="console-clear-btn" class="btn btn-ghost btn-sm">Clear</button>
+              <button
+                type="button"
+                id="console-toggle-btn"
+                class="btn btn-ghost btn-sm btn-icon"
+                aria-expanded="true"
+                aria-label="Collapse console"
+                title="Collapse console">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="console-body" class="console-body" aria-live="polite">
+            <div id="console-empty" class="console-empty">
+              Nothing logged yet. Try console.log('hello')
+            </div>
+            <ul id="console-list" class="console-list" hidden></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Share dialog -->
+  <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="share-modal-title" class="modal-title">Share this project</h2>
+        <button type="button" class="btn btn-ghost btn-sm btn-icon" data-close-modal="share-modal" aria-label="Close share dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-warning">
+        The entire HTML, CSS, and JS code is stored directly inside this link. Do not share secret tokens or private keys.
+      </div>
+      <div class="modal-field">
+        <label for="share-url-input">Shareable URL</label>
+        <input id="share-url-input" class="modal-input modal-input-mono" type="text" readonly>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close-modal="share-modal">Close</button>
+        <button type="button" id="copy-share-btn" class="btn btn-primary">Copy link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename project dialog -->
+  <div id="rename-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="rename-modal-title" class="modal-title">Rename project</h2>
+        <button type="button" class="btn btn-ghost btn-sm btn-icon" data-close-modal="rename-modal" aria-label="Close rename dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="rename-form">
+        <div class="modal-field">
+          <label for="rename-input">Project name</label>
+          <input id="rename-input" class="modal-input" type="text" maxlength="60" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close-modal="rename-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save name</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shortcuts dialog -->
+  <div id="shortcuts-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="shortcuts-modal-title" class="modal-title">Keyboard shortcuts</h2>
+        <button type="button" class="btn btn-ghost btn-sm btn-icon" data-close-modal="shortcuts-modal" aria-label="Close shortcuts dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="modal-copy">Everything in CodeNest can be reached without a mouse.</p>
+      <dl class="shortcut-grid">
+        <dt>Run preview</dt>
+        <dd><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dd>
+        <dt>Save now</dt>
+        <dd><kbd>Ctrl</kbd> + <kbd>S</kbd></dd>
+        <dt>Indent / outdent line</dt>
+        <dd><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></dd>
+        <dt>Leave editor focus</dt>
+        <dd><kbd>Esc</kbd> then <kbd>Tab</kbd></dd>
+        <dt>Switch editor tab</dt>
+        <dd><kbd>←</kbd> / <kbd>→</kbd> on tab bar</dd>
+        <dt>Resize split panes</dt>
+        <dd><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> on divider</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

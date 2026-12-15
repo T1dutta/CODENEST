@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CodeNest Preview</title>
+</head>
+<body>
+  <script>
+    addEventListener('message', function onRunMessage(e) {
+      // Run only inside an opaque sandbox ("null" origin), and only for our parent page
+      if (self.origin !== 'null' || e.source !== parent) return;
+      if (!e.data || e.data.type !== 'run' || typeof e.data.code !== 'string') return;
+      removeEventListener('message', onRunMessage);
+      document.open();
+      document.write(e.data.code);
+      document.close();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+/* Design tokens for CodeNest
+ * Calm, warm "tidy desk" palette on an 8px spacing rhythm.
+ */
+
+:root {
+  /* Fonts */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing (8px base unit) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout dimensions */
+  --header-height: 52px;
+  --pane-header-height: 40px;
+
+  /* Light theme (default) */
+  --bg: #FAF8F5;
+  --panel: #FFFFFF;
+  --panel-subtle: #F4F1EC;
+  --panel-hover: #EDE9E1;
+  --text: #23252B;
+  --text-muted: #62666F;
+  --text-faint: #8A8E98;
+  --border: #E5E0D7;
+  --border-strong: #D3CDC2;
+  --accent: #5B5BD6;
+  --accent-hover: #4C4CC2;
+  --accent-soft: rgba(91, 91, 214, 0.10);
+  --accent-text: #FFFFFF;
+  --error: #C4314B;
+  --error-soft: rgba(196, 49, 75, 0.09);
+  --warn: #A36300;
+  --warn-soft: rgba(163, 99, 0, 0.09);
+  --success: #257A4D;
+  --shadow-sm: 0 1px 2px rgba(35, 37, 43, 0.05);
+  --shadow-md: 0 8px 24px rgba(35, 37, 43, 0.10);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #16181D;
+  --panel: #1F222A;
+  --panel-subtle: #1A1D24;
+  --panel-hover: #282C36;
+  --text: #E8E6E3;
+  --text-muted: #9A9FA9;
+  --text-faint: #6D7380;
+  --border: #2C303A;
+  --border-strong: #3B404D;
+  --accent: #9D9DF5;
+  --accent-hover: #AEAEF8;
+  --accent-soft: rgba(157, 157, 245, 0.14);
+  --accent-text: #14151B;
+  --error: #FF8095;
+  --error-soft: rgba(255, 128, 149, 0.12);
+  --warn: #F0B254;
+  --warn-soft: rgba(240, 178, 84, 0.12);
+  --success: #6CD098;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.40);
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+  }
+}

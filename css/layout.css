@@ -1,0 +1,201 @@
+/* Page structure and responsive CSS Grid layout for CodeNest */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: var(--header-height) minmax(0, 1fr);
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  min-width: 0;
+}
+
+.workspace {
+  --editor-fraction: 50%;
+  --preview-fraction: 68%;
+  display: grid;
+  grid-template-columns: minmax(260px, var(--editor-fraction)) 8px minmax(260px, 1fr);
+  padding: var(--space-2);
+  gap: 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.output-column {
+  display: grid;
+  grid-template-rows: minmax(140px, var(--preview-fraction)) 8px minmax(110px, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.output-column[data-console-collapsed="true"] {
+  grid-template-rows: minmax(0, 1fr) 0px auto;
+}
+
+.output-column[data-console-collapsed="true"] .splitter-horizontal {
+  display: none;
+}
+
+.pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--pane-header-height);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-subtle);
+  flex-shrink: 0;
+}
+
+.pane-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+
+/* Splitters */
+.splitter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  user-select: none;
+  touch-action: none;
+}
+
+.splitter-vertical {
+  cursor: col-resize;
+  width: 8px;
+}
+
+.splitter-horizontal {
+  cursor: row-resize;
+  height: 8px;
+}
+
+.splitter::after {
+  content: "";
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  opacity: 0.45;
+  transition: opacity var(--transition-fast), background-color var(--transition-fast);
+}
+
+.splitter-vertical::after {
+  width: 3px;
+  height: 32px;
+}
+
+.splitter-horizontal::after {
+  width: 32px;
+  height: 3px;
+}
+
+.splitter:hover::after,
+.splitter:focus-visible::after,
+.splitter.is-dragging::after {
+  opacity: 1;
+  background: var(--accent);
+}
+
+.splitter:focus-visible {
+  outline: none;
+}
+
+/* Mobile / narrow screens: stack editor above preview */
+@media (max-width: 768px) {
+  .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .app-header {
+    height: auto;
+    min-height: var(--header-height);
+    flex-wrap: wrap;
+    padding: var(--space-2);
+    gap: var(--space-2);
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(320px, 48dvh) auto;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    overflow: visible;
+  }
+
+  .splitter-vertical {
+    display: none;
+  }
+
+  .output-column {
+    grid-template-rows: minmax(280px, 42dvh) auto;
+    gap: var(--space-2);
+  }
+
+  .output-column[data-console-collapsed="true"] {
+    grid-template-rows: minmax(280px, 48dvh) auto;
+  }
+
+  .splitter-horizontal {
+    display: none;
+  }
+
+  .console-pane {
+    min-height: 180px;
+    max-height: 320px;
+  }
+
+  .output-column[data-console-collapsed="true"] .console-pane {
+    min-height: 0;
+  }
+}
